@@ -2,16 +2,16 @@
 
 ![SteadyRoom: steady comfort from air conditioners that measure in the wrong place](https://raw.githubusercontent.com/b80k/steadyroom/main/docs/images/hero.png)
 
+**English** · [Deutsch](https://github.com/b80k/steadyroom/blob/main/README.de.md)
+
 [![Release](https://img.shields.io/github/v/release/b80k/steadyroom?color=E5488A)](https://github.com/b80k/steadyroom/releases)
 [![Home Assistant 2026.10+](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![Validate](https://github.com/b80k/steadyroom/actions/workflows/validate.yml/badge.svg)](https://github.com/b80k/steadyroom/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?logo=paypal&logoColor=white)](https://www.paypal.com/paypalme/klusekemper)
 
-**Your heat pump switches on, off, on, off, and the sofa never gets warm? SteadyRoom fixes that.** It cuts the short cycling of air conditioners whose built-in sensor sits in the wrong place down to fewer, real runs, and turns them into a calm, precise room thermostat.
+**SteadyRoom makes your air conditioner work in a few long, steady runs instead of many short ones.** It switches the unit on when the room needs heat or cooling, lets it run until the room has reached your target, and then switches it off completely until the room needs it again. It decides from a temperature sensor in the middle of the room, not from the unit's own sensor. That keeps the room where you want it and spares the compressor the frequent starts that wear it out.
 
-- 🎯 **Measures where you live**: decides from a sensor in the middle of the room, not from the unit's housing.
-- 🌊 **Fewer, real runs**: the unit runs until the room is just past the target and is then really off, instead of flicking between idle and running every few minutes.
 - 🧩 **One entity, no automation spaghetti**: works with the standard Thermostat and Tile cards, all settings on the device page.
 - 🪶 **Lean by design**: it does this one job. You pick your unit and a room sensor, every other setting has a default.
 - 🛡️ **Safe to try**: every new device starts as a test run and touches nothing until you switch on *Control the unit*.
@@ -20,15 +20,23 @@
 
 ![A wall unit reads 25.0 °C in its own warm air while the middle of the room is still at 20.4 °C](https://raw.githubusercontent.com/b80k/steadyroom/main/docs/images/problem.png)
 
-Most split units measure the temperature at their own air intake, high up on the wall, where the warm air they blow out collects. When heating, they believe the room has reached the target long before its centre has, throttle down, switch off, start again a few minutes later. The room swings, the compressor cycles, and nobody is comfortable.
+Most split units measure the temperature at their own air intake, high up on the wall, where the warm air they blow out collects. When heating, they believe the room has reached the target long before the place where you sit has. They throttle down, switch off and start again a few minutes later: the room stays too cold, and the compressor starts over and over.
+
+That short cycling wears the compressor. The compressor maker Copeland calls it a frequent cause of compressor failure that is seldom recognized: a start often pumps much of the oil out of the compressor, and a run that is too short ends before the oil has come back ([bulletin AE17-1262](https://webapps.copeland.com/online-product-information/Publication/LaunchPDF?Index=aeb&PDF=AE17-1262_R2.pdf)). Danfoss writes that more than 12 starts per hour shorten the service life of its compressors and asks for runs of at least two minutes ([H-Series application guidelines](https://assets.danfoss.com/documents/latest/581596/AB218186428184en-US1502.pdf)). Panasonic's split units keep every new run going for at least 30 seconds so the oil can return, and after a stop the compressor waits three minutes before it starts again ([service manual](https://iaq.na.panasonic.com/hubfs/PCI%20-%20Panasonic%20North%20America%20Canada/Resources/Service%20Manual%20-%20RES24SKUA%20%28English%29%20%28PDF%29.pdf?hsLang=en)). Rapid cycling also costs efficiency, as tests for the UK energy ministry showed ([DECC 2012](https://www.gov.uk/government/publications/heat-pump-performance-effects-of-cycling)).
+
+SteadyRoom is built against exactly this: fewer starts, longer runs.
 
 ## The fix
 
 ![Room sensor to SteadyRoom to your unit](https://raw.githubusercontent.com/b80k/steadyroom/main/docs/images/how-it-works.png)
 
-SteadyRoom puts a virtual thermostat on top of your unit. It decides heat, cool or off from a sensor in the middle of the room, and it gives the unit a setpoint relative to the unit's *own* reading. The unit therefore sees a clear demand and keeps running until the room itself is where you want it. Then it really switches off and stays off until the room needs it again.
+SteadyRoom puts a virtual thermostat on top of your unit. It decides heat, cool or off from the room sensor. While the unit runs, SteadyRoom gives it a setpoint above the unit's own reading (below it when cooling), so the unit sees a clear demand and keeps running instead of throttling down early. Once the room is just past your target, SteadyRoom switches the unit off.
 
-Your unit's display, its remote and the vendor's app show the setpoint SteadyRoom sends, not your target: 26 °C while you want 21 °C, for example. That is intended. Your target is the one on the SteadyRoom thermostat.
+What you will notice:
+
+- **A run ends with a real stop.** The unit runs until the room is just past your target and then switches off, instead of throttling up and down around it.
+- **Lowering the target can stop the unit at once.** If the room is already past the new target, the unit switches off and stays off until the room has cooled down to the new start point. That is intended: SteadyRoom decides when the unit runs and when it rests, not the unit.
+- **The unit shows a different setpoint.** Its display, its remote and the vendor's app show the setpoint SteadyRoom sends, 26 °C while you want 21 °C for example. Your target is the one on the SteadyRoom thermostat.
 
 ![Schematic over six hours: on its own the unit runs ever shorter and the room stays below target; with SteadyRoom it reaches the target sooner and then makes a few long runs with growing off-times](https://raw.githubusercontent.com/b80k/steadyroom/main/docs/images/before-after.png)
 
